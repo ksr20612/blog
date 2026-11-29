@@ -16,7 +16,7 @@
 	onclick={toggleMode}
 	variant="outline"
 	size="icon"
-	class={cn("relative", className)}
+	class={cn("relative cursor-pointer", className)}
 	aria-label="어두운 화면"
 >
 	<RiSunLine class="scale-100 rotate-0 !transition-all dark:scale-0 dark:-rotate-90" aria-hidden="true" />
