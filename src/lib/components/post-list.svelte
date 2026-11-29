@@ -263,7 +263,203 @@
 		};
 	};
 
+	const TAG_DRAG_THRESHOLD_PX = 6;
+	const TAG_DRAG_IDLE_MS = 80;
+	const TAG_INERTIA_MIN_SPEED = 0.04;
+	const TAG_INERTIA_TIME_CONSTANT = 180;
+	const TAG_CLICK_SUPPRESS_MS = 80;
+	let ignoreTagClickUntil = 0;
+
+	const enableTagDragScroll: Attachment = (element) => {
+		const scroller = element as HTMLElement;
+		let pointerId: number | null = null;
+		let originX = 0;
+		let originScroll = 0;
+		let dragging = false;
+		let lastX = 0;
+		let lastTime = 0;
+		let velocity = 0;
+		let inertiaFrame = 0;
+		let cursorLocked = false;
+		let clickBlocker: ((event: MouseEvent) => void) | null = null;
+		let clickTimer: ReturnType<typeof setTimeout> | undefined;
+
+		const stopInertia = () => {
+			cancelAnimationFrame(inertiaFrame);
+		};
+
+		const setGrabbingCursor = (active: boolean) => {
+			if (cursorLocked === active) {
+				return;
+			}
+
+			cursorLocked = active;
+			document.body.style.cursor = active ? "grabbing" : "";
+		};
+
+		const clearClickBlocker = () => {
+			clearTimeout(clickTimer);
+
+			if (!clickBlocker) {
+				return;
+			}
+
+			scroller.removeEventListener("click", clickBlocker, true);
+			clickBlocker = null;
+		};
+
+		const unlistenPointer = () => {
+			window.removeEventListener("pointermove", onPointerMove);
+			window.removeEventListener("pointerup", onPointerUp);
+			window.removeEventListener("pointercancel", onPointerUp);
+		};
+
+		const finishPointer = () => {
+			unlistenPointer();
+			dragging = false;
+			pointerId = null;
+			delete scroller.dataset.dragging;
+			setGrabbingCursor(false);
+		};
+
+		const startInertia = (speed: number) => {
+			if (Math.abs(speed) < TAG_INERTIA_MIN_SPEED) {
+				return;
+			}
+
+			let current = speed;
+			let previous = performance.now();
+
+			const step = (now: number) => {
+				const elapsed = Math.min(now - previous, 32);
+				previous = now;
+				const maxScroll = Math.max(scroller.scrollWidth - scroller.clientWidth, 0);
+				const next = scroller.scrollLeft + current * elapsed;
+
+				if (next <= 0 || next >= maxScroll) {
+					scroller.scrollLeft = Math.min(Math.max(next, 0), maxScroll);
+					return;
+				}
+
+				scroller.scrollLeft = next;
+				current *= Math.exp(-elapsed / TAG_INERTIA_TIME_CONSTANT);
+
+				if (Math.abs(current) < 0.02) {
+					return;
+				}
+
+				inertiaFrame = requestAnimationFrame(step);
+			};
+
+			inertiaFrame = requestAnimationFrame(step);
+		};
+
+		function onPointerMove(event: PointerEvent) {
+			if (event.pointerId !== pointerId) {
+				return;
+			}
+
+			const dx = event.clientX - originX;
+
+			if (!dragging) {
+				if (Math.abs(dx) < TAG_DRAG_THRESHOLD_PX) {
+					return;
+				}
+
+				dragging = true;
+				scroller.dataset.dragging = "";
+				setGrabbingCursor(true);
+			}
+
+			event.preventDefault();
+
+			const elapsed = event.timeStamp - lastTime;
+			if (elapsed > 0) {
+				const instant = (event.clientX - lastX) / elapsed;
+				velocity = velocity * 0.5 + instant * 0.5;
+			}
+
+			lastX = event.clientX;
+			lastTime = event.timeStamp;
+			scroller.scrollLeft = originScroll - dx;
+		}
+
+		function onPointerUp(event: PointerEvent) {
+			if (pointerId === null || event.pointerId !== pointerId) {
+				return;
+			}
+
+			const wasDragging = dragging;
+			const idle = event.timeStamp - lastTime;
+			const releaseSpeed = idle > TAG_DRAG_IDLE_MS ? 0 : -velocity;
+
+			finishPointer();
+
+			if (!wasDragging) {
+				return;
+			}
+
+			ignoreTagClickUntil = performance.now() + TAG_CLICK_SUPPRESS_MS;
+
+			const blockClick = (clickEvent: MouseEvent) => {
+				clickEvent.preventDefault();
+				clickEvent.stopPropagation();
+				clickBlocker = null;
+			};
+
+			clickBlocker = blockClick;
+			scroller.addEventListener("click", blockClick, { capture: true, once: true });
+			clickTimer = setTimeout(() => {
+				if (clickBlocker === blockClick) {
+					scroller.removeEventListener("click", blockClick, true);
+					clickBlocker = null;
+				}
+			}, TAG_CLICK_SUPPRESS_MS);
+
+			startInertia(releaseSpeed);
+		}
+
+		function onPointerDown(event: PointerEvent) {
+			if (event.pointerType !== "mouse" || event.button !== 0) {
+				return;
+			}
+
+			stopInertia();
+			clearClickBlocker();
+			unlistenPointer();
+
+			pointerId = event.pointerId;
+			originX = event.clientX;
+			lastX = event.clientX;
+			lastTime = event.timeStamp;
+			originScroll = scroller.scrollLeft;
+			dragging = false;
+			velocity = 0;
+
+			window.addEventListener("pointermove", onPointerMove);
+			window.addEventListener("pointerup", onPointerUp);
+			window.addEventListener("pointercancel", onPointerUp);
+		}
+
+		scroller.addEventListener("pointerdown", onPointerDown);
+		scroller.addEventListener("wheel", stopInertia, { passive: true });
+		scroller.addEventListener("touchstart", stopInertia, { passive: true });
+
+		return () => {
+			stopInertia();
+			clearClickBlocker();
+			finishPointer();
+			scroller.removeEventListener("pointerdown", onPointerDown);
+			scroller.removeEventListener("wheel", stopInertia);
+			scroller.removeEventListener("touchstart", stopInertia);
+		};
+	};
+
 	function toggleTag(tag: string, chip: HTMLElement) {
+		if (performance.now() < ignoreTagClickUntil) {
+			return;
+		}
+
 		activeTag = tag;
 		settleResults();
 		selectedTag = selectedTag === tag ? null : tag;
@@ -430,7 +626,7 @@
 				</p>
 				<div
 					class={cn(
-						"overflow-x-auto p-1 touch-pan-x overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+						"cursor-grab touch-pan-x overflow-x-auto p-1 select-none overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-dragging:cursor-grabbing data-dragging:[&_button]:cursor-grabbing",
 						canScrollLeft &&
 							canScrollRight &&
 							"[mask-image:linear-gradient(to_right,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)]",
@@ -442,6 +638,7 @@
 							"[mask-image:linear-gradient(to_right,black_calc(100%-1.25rem),transparent)]",
 					)}
 					{@attach observeTagOverflow}
+					{@attach enableTagDragScroll}
 				>
 					<div class="flex w-max gap-2">
 						{#each tags as tag (tag)}

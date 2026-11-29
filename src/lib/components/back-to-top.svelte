@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	export const floatingActionButtonClass =
-		"bg-background/80 text-foreground size-10 rounded-full shadow-lg shadow-foreground/12 ring-1 ring-foreground/15 backdrop-blur hover:bg-background/90 hover:ring-foreground/30 dark:bg-background/80 dark:ring-foreground/25 dark:hover:bg-background/90 dark:hover:ring-foreground/40 [&_svg]:size-5";
+		"bg-background/80 text-foreground size-10 cursor-pointer rounded-full shadow-lg shadow-foreground/12 ring-1 ring-foreground/15 backdrop-blur hover:bg-background/90 hover:ring-foreground/30 dark:bg-background/80 dark:ring-foreground/25 dark:hover:bg-background/90 dark:hover:ring-foreground/40 [&_svg]:size-5";
 </script>
 
 <script lang="ts">
