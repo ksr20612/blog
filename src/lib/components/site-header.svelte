@@ -2,7 +2,7 @@
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { Button, buttonVariants } from "$lib/components/ui/button/index.js";
-	import * as Sheet from "$lib/components/ui/sheet/index.js";
+	import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
 	import logo from "$lib/assets/favicon-32x32.png";
 	import { site } from "$lib/site";
 	import { cn } from "$lib/utils.js";
@@ -10,8 +10,6 @@
 	import RiGithubFill from "remixicon-svelte/icons/github-fill";
 	import RiMenuLine from "remixicon-svelte/icons/menu-line";
 	import ThemeToggle from "./theme-toggle.svelte";
-
-	let menuOpen = $state(false);
 
 	const links = [
 		{ href: resolve("/"), label: "Home", route: "/" },
@@ -34,10 +32,6 @@
 		}
 
 		return id === route || id.startsWith(`${route}/`);
-	}
-
-	function closeMenu() {
-		menuOpen = false;
 	}
 
 	const iconButtonClass =
@@ -105,36 +99,34 @@
 			{@render profileLink()}
 			{@render githubLink()}
 			<ThemeToggle class={iconButtonClass} />
-			<Sheet.Root bind:open={menuOpen}>
-				<Sheet.Trigger
-					class={cn(buttonVariants({ variant: "outline", size: "icon" }), iconButtonClass)}
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger
+					class={cn(
+						buttonVariants({ variant: "outline", size: "icon" }),
+						iconButtonClass,
+						"cursor-pointer",
+					)}
 					aria-label="메뉴 열기"
 				>
 					<RiMenuLine />
-				</Sheet.Trigger>
-				<Sheet.Content side="right" class="w-72">
-					<Sheet.Header>
-						<Sheet.Title>
-							{titleHead}<span class="text-primary">.{titleTail}</span>
-						</Sheet.Title>
-						<!-- <Sheet.Description>페이지로 이동</Sheet.Description> -->
-					</Sheet.Header>
-					<nav class="flex flex-col gap-1 px-4">
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content align="end" sideOffset={6} class="w-56">
+					<DropdownMenu.Group>
 						{#each links as link (link.href)}
 							{@const current = isCurrent(link.route)}
-							<Button
-								variant="ghost"
-								class={cn("justify-start", current && "text-primary hover:text-primary")}
-								href={link.href}
-								aria-current={current ? "page" : undefined}
-								onclick={closeMenu}
+							<DropdownMenu.Item
+								class={cn("px-3", current && "text-primary focus:text-primary")}
 							>
-								{link.label}
-							</Button>
+								{#snippet child({ props })}
+									<a href={link.href} {...props} aria-current={current ? "page" : undefined}>
+										{link.label}
+									</a>
+								{/snippet}
+							</DropdownMenu.Item>
 						{/each}
-					</nav>
-				</Sheet.Content>
-			</Sheet.Root>
+					</DropdownMenu.Group>
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
 		</div>
 	</div>
 </header>
