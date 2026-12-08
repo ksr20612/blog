@@ -238,6 +238,15 @@
 	line-height: 1.45;
 }
 
+.dark .markdown-body .markdown-note {
+	background: color-mix(in oklab, var(--primary) 18%, var(--card));
+	color: var(--foreground);
+}
+
+.dark .markdown-body .markdown-note :where(p, li, strong, b, em) {
+	color: inherit;
+}
+
 .markdown-body .markdown-lead {
 	margin: 0 0 2rem;
 	padding: 1rem 1.25rem 1.05rem;
@@ -261,6 +270,10 @@
 .markdown-body .markdown-lead :where(p) {
 	margin-top: 0.7em;
 	margin-bottom: 0.7em;
+}
+
+.dark .markdown-body > .markdown-lead:first-child {
+	border: 1px solid color-mix(in oklab, var(--foreground) 22%, transparent);
 }
 
 .markdown-body blockquote :where(p)::before,
