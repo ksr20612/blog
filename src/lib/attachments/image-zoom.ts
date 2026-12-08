@@ -71,6 +71,28 @@ function isContentImage(img: HTMLImageElement) {
 	return !img.closest("a, button, dialog");
 }
 
+const BROKEN_IMAGE_LABEL = "이미지를 불러오지 못했습니다.";
+const imageLinePath =
+	"M2.9918 21C2.44405 21 2 20.5551 2 20.0066V3.9934C2 3.44476 2.45531 3 2.9918 3H21.0082C21.556 3 22 3.44495 22 3.9934V20.0066C22 20.5552 21.5447 21 21.0082 21H2.9918ZM20 15V5H4V19L14 9L20 15ZM20 17.8284L14 11.8284L6.82843 19H20V17.8284ZM8 11C6.89543 11 6 10.1046 6 9C6 7.89543 6.89543 7 8 7C9.10457 7 10 7.89543 10 9C10 10.1046 9.10457 11 8 11Z";
+
+function isBrokenImage(img: HTMLImageElement) {
+	return img.complete && img.naturalWidth === 0;
+}
+
+function fallbackWidth(img: HTMLImageElement) {
+	const styled = img.style.width.trim();
+	if (styled) {
+		return styled;
+	}
+
+	const width = img.getAttribute("width");
+	if (width && /^\d+(\.\d+)?$/.test(width)) {
+		return `${width}px`;
+	}
+
+	return "";
+}
+
 function near(left: number, right: number) {
 	return Math.abs(left - right) <= Math.max(0.02, Math.abs(right) * 0.02);
 }
@@ -153,6 +175,70 @@ export const enhanceImageZoom: Attachment<HTMLElement> = (element) => {
 
 	let activeTrigger: HTMLButtonElement | null = null;
 	let restoreFocus = true;
+	const originalAlt = new Map<HTMLImageElement, string>();
+
+	const showImageFallback = (img: HTMLImageElement) => {
+		if (img.closest(".image-fallback")) {
+			return;
+		}
+
+		if (!originalAlt.has(img)) {
+			originalAlt.set(img, img.alt);
+		}
+
+		const zoomButton = img.closest(".image-zoom-trigger");
+		if (
+			zoomButton instanceof HTMLButtonElement &&
+			activeTrigger === zoomButton &&
+			dialog.open
+		) {
+			activeTrigger = null;
+			dialog.close();
+		}
+
+		const alt = (originalAlt.get(img) ?? "").trim();
+		const anchor = zoomButton ?? img;
+		const fallback = document.createElement("div");
+		fallback.className = "image-fallback";
+		const width = fallbackWidth(img);
+		if (width) {
+			fallback.style.width = width;
+		}
+
+		const icon = createIcon(imageLinePath);
+		icon.classList.add("image-fallback-icon");
+		icon.setAttribute("width", "16");
+		icon.setAttribute("height", "16");
+
+		const text = document.createElement("span");
+		text.className = "image-fallback-text";
+		text.textContent = alt || BROKEN_IMAGE_LABEL;
+
+		anchor.replaceWith(fallback);
+		img.alt = "";
+		img.hidden = true;
+		img.setAttribute("aria-hidden", "true");
+		fallback.append(img, icon, text);
+	};
+
+	const onImageError = (event: Event) => {
+		const img = event.currentTarget;
+		if (!(img instanceof HTMLImageElement)) {
+			return;
+		}
+
+		showImageFallback(img);
+	};
+
+	const restoreImage = (img: HTMLImageElement) => {
+		img.hidden = false;
+		img.removeAttribute("aria-hidden");
+		const alt = originalAlt.get(img);
+		if (alt !== undefined) {
+			img.alt = alt;
+		}
+	};
+
 	let scale = 1;
 	let intent: ZoomIntent = "overview";
 	let ignoreClick = false;
@@ -524,6 +610,12 @@ export const enhanceImageZoom: Attachment<HTMLElement> = (element) => {
 			continue;
 		}
 
+		img.addEventListener("error", onImageError);
+		if (isBrokenImage(img)) {
+			showImageFallback(img);
+			continue;
+		}
+
 		const button = document.createElement("button");
 		button.type = "button";
 		button.className = "image-zoom-trigger";
@@ -560,6 +652,16 @@ export const enhanceImageZoom: Attachment<HTMLElement> = (element) => {
 			if (image && button.isConnected) {
 				button.replaceWith(image);
 			}
+		}
+		for (const img of images) {
+			img.removeEventListener("error", onImageError);
+			const fallback = img.closest(".image-fallback");
+			if (!fallback) {
+				continue;
+			}
+
+			restoreImage(img);
+			fallback.replaceWith(img);
 		}
 	};
 };
