@@ -21,7 +21,7 @@ export function toSearchText(markdown: string) {
 		.replace(/```[^\n]*\n([\s\S]*?)```/g, " $1 ")
 		.replace(/`([^`]+)`/g, "$1")
 		.replace(/!\[[^\]]*]\([^)]*\)/g, " ")
-		.replace(/\[([^\]]*)]\([^)]*\)/g, "$1")
+		.replace(/\[([^\]]*)]\([^)]*\)(?:\s*\\?\{_blank\})?/g, "$1")
 		.replace(/<[^>]+>/g, " ")
 		.replace(/^#{1,6}\s+/gm, "")
 		.replace(/^\s*>\s?/gm, "")
