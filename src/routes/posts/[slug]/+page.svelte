@@ -5,6 +5,7 @@
 	import { Badge } from "$lib/components/ui/badge/index.js";
 	import MarkdownBody from "$lib/components/markdown-body.svelte";
 	import PostPager from "$lib/components/post-pager.svelte";
+	import RiListUnordered from "remixicon-svelte/icons/list-unordered";
 	import PostToc from "$lib/components/post-toc.svelte";
 	import RelatedPosts from "$lib/components/related-posts.svelte";
 	import { Separator } from "$lib/components/ui/separator/index.js";
@@ -13,6 +14,18 @@
 	let { data } = $props();
 	let post = $derived(data.post);
 </script>
+
+{#snippet postListLink()}
+	<div class="flex justify-center">
+		<a
+			href={resolve("/posts")}
+			class="bg-background text-muted-foreground hover:text-foreground inline-flex w-fit items-center gap-1 rounded-[calc(var(--radius)*0.8)] border border-border px-2.5 py-1.5 text-xs leading-none transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+		>
+			<RiListUnordered class="size-3.5 shrink-0" aria-hidden="true" />
+			글 목록
+		</a>
+	</div>
+{/snippet}
 
 <div class="mx-auto max-w-4xl px-4 py-12">
 	<div class="relative">
@@ -49,20 +62,19 @@
 			<MarkdownBody html={post.html} headingLinks />
 		</article>
 
-		{#if data.relatedPosts.length >= 2 || data.previous || data.next}
-			<div class="mt-10 flex flex-col gap-6">
+		<div class="mt-10 flex flex-col gap-6">
+			<Separator />
+			{#if data.relatedPosts.length >= 2}
+				<RelatedPosts posts={data.relatedPosts} />
+			{/if}
+			{#if data.relatedPosts.length >= 2 && (data.previous || data.next)}
 				<Separator />
-				{#if data.relatedPosts.length >= 2}
-					<RelatedPosts posts={data.relatedPosts} />
-				{/if}
-				{#if data.relatedPosts.length >= 2 && (data.previous || data.next)}
-					<Separator />
-				{/if}
-				{#if data.previous || data.next}
-					<PostPager previous={data.previous} next={data.next} />
-				{/if}
-			</div>
-		{/if}
+			{/if}
+			{#if data.previous || data.next}
+				<PostPager previous={data.previous} next={data.next} />
+			{/if}
+			{@render postListLink()}
+		</div>
 
 		{#if post.toc.length > 0}
 			<aside class="absolute top-0 left-full ml-8 hidden h-full w-52 toc:block">
