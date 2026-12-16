@@ -299,6 +299,7 @@ function isUnsafeProtocol(href: string) {
 
 function externalDestination(
 	href: string,
+	forceBlank = false,
 ): { href: string; domain: string; newWindow: boolean } | null {
 	const trimmed = href.trim();
 
@@ -324,7 +325,15 @@ function externalDestination(
 			return null;
 		}
 		if (url.hostname === siteHost) {
-			return null;
+			if (!forceBlank) {
+				return null;
+			}
+
+			return {
+				href: url.href,
+				domain: url.hostname.replace(/^www\./, ""),
+				newWindow: true,
+			};
 		}
 
 		return {
@@ -338,6 +347,9 @@ function externalDestination(
 }
 
 const imageWidthPattern = /^\s*\{([1-9]\d{0,3})\}/;
+const blankTargetPattern = /^\s*\{_blank\}/;
+
+type HintedLink = Tokens.Link & { blank?: boolean };
 
 function takeImageWidth(tokens: Token[], index: number) {
 	const next = tokens[index + 1];
@@ -361,6 +373,57 @@ function takeImageWidth(tokens: Token[], index: number) {
 	return Number(match[1]);
 }
 
+function markerText(token: Token) {
+	if (token.type === "text" || token.type === "escape") {
+		return token.text;
+	}
+
+	return null;
+}
+
+function takeBlankTarget(tokens: Token[], index: number) {
+	let combined = "";
+	let consumed = 0;
+
+	for (let cursor = index + 1; cursor < tokens.length; cursor += 1) {
+		const token = tokens[cursor];
+		if (!token) {
+			break;
+		}
+
+		const part = markerText(token);
+		if (part === null) {
+			break;
+		}
+
+		combined += part;
+		consumed += 1;
+
+		const match = combined.match(blankTargetPattern);
+		if (match) {
+			const rest = combined.slice(match[0].length);
+			tokens.splice(index + 1, consumed);
+			if (rest.length > 0) {
+				tokens.splice(index + 1, 0, {
+					type: "text",
+					raw: rest,
+					text: rest,
+				});
+			}
+			return true;
+		}
+
+		if (
+			combined.length > blankTargetPattern.source.length ||
+			!/^\s*\{_?b?l?a?n?k?\}?$/.test(combined)
+		) {
+			break;
+		}
+	}
+
+	return false;
+}
+
 function isBlockquoteToken(token: Token): token is Tokens.Blockquote {
 	return token.type === "blockquote";
 }
@@ -374,7 +437,7 @@ function markOpeningLead(tokens: Token[], leads: WeakSet<Tokens.Blockquote>) {
 	leads.add(first);
 }
 
-function applyImageWidths(tokens: Token[]) {
+function applyTokenHints(tokens: Token[]) {
 	for (let index = 0; index < tokens.length; index += 1) {
 		const token = tokens[index];
 		if (!token) {
@@ -388,24 +451,28 @@ function applyImageWidths(tokens: Token[]) {
 			}
 		}
 
+		if (token.type === "link" && takeBlankTarget(tokens, index)) {
+			(token as HintedLink).blank = true;
+		}
+
 		if ("tokens" in token && Array.isArray(token.tokens)) {
-			applyImageWidths(token.tokens);
+			applyTokenHints(token.tokens);
 		}
 
 		if (token.type === "list") {
 			for (const item of (token as Tokens.List).items) {
-				applyImageWidths(item.tokens);
+				applyTokenHints(item.tokens);
 			}
 		}
 
 		if (token.type === "table") {
 			const table = token as Tokens.Table;
 			for (const cell of table.header) {
-				applyImageWidths(cell.tokens);
+				applyTokenHints(cell.tokens);
 			}
 			for (const row of table.rows) {
 				for (const cell of row) {
-					applyImageWidths(cell.tokens);
+					applyTokenHints(cell.tokens);
 				}
 			}
 		}
@@ -424,7 +491,7 @@ async function renderMarkdown(markdown: string): Promise<{
 		gfm: true,
 		hooks: {
 			processAllTokens(tokens) {
-				applyImageWidths(tokens);
+				applyTokenHints(tokens);
 				markOpeningLead(tokens, leadBlockquotes);
 				return tokens;
 			},
@@ -452,8 +519,9 @@ async function renderMarkdown(markdown: string): Promise<{
 			},
 			link(
 				this: { parser: { parseInline: (tokens: Token[]) => string } },
-				{ href, title, tokens },
+				token: HintedLink,
 			) {
+				const { href, title, tokens } = token;
 				const label = this.parser.parseInline(tokens);
 				if (isUnsafeProtocol(href)) {
 					return label;
@@ -465,7 +533,7 @@ async function renderMarkdown(markdown: string): Promise<{
 				}
 
 				const titleAttr = title ? ` title="${escapeHtml(title)}"` : "";
-				const external = externalDestination(href);
+				const external = externalDestination(href, token.blank === true);
 
 				if (!external) {
 					return `<a href="${escapeHtml(resolveLocalUrl(encoded))}"${titleAttr}>${label}</a>`;
