@@ -28,7 +28,7 @@
 
 <SeoHead />
 
-<ModeWatcher defaultMode="dark" />
+<ModeWatcher defaultMode="light" />
 
 <div class="relative flex min-h-svh flex-col">
 	<a href="#main-content" class="skip-link">본문으로 건너뛰기</a>

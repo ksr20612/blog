@@ -100,7 +100,6 @@ function wrapText(text: string, size: number, maxWidth: number, bold = true) {
 		if (current) lines.push(current);
 		current = word;
 
-		// 한 단어가 한 줄보다 길면 글자 단위로 잘라요.
 		while (textWidth(current, size, bold) > maxWidth) {
 			let end = 1;
 			while (
@@ -414,7 +413,6 @@ export async function renderDefaultOgImage(input: {
 		);
 	}
 
-	// 로고 블록과의 간격을 글 OG보다 좁혀요.
 	const svg = await satori(
 		frame(content, { contentTop: 168, justify: "flex-start" }) as never,
 		{

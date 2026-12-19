@@ -219,6 +219,30 @@ function renderCaptionFigure(
 	const captionHtml =
 		caption || noteHtml ? `<figcaption>${caption}${noteHtml}</figcaption>` : "";
 
+	// 한장짜리 이미지
+	if (columnCount === 1 && caption) {
+		const noteBelowHtml = noteHtml
+			? `<figcaption class="markdown-figure-caption-note">${noteHtml}</figcaption>`
+			: "";
+		const labeledMediaHtml = mediaHtml.replace(
+			/(<div class="markdown-figure-row"[^>]*>)/,
+			`$1<div class="markdown-figure-label">${caption}</div>`,
+		);
+		return `<figure class="markdown-figure not-prose">${labeledMediaHtml}${noteBelowHtml}</figure>\n`;
+	}
+
+	// 여러 이미지가 공통 캡션을 공유
+	if (columnCount > 1 && caption) {
+		const noteBelowHtml = noteHtml
+			? `<figcaption class="markdown-figure-caption-note">${noteHtml}</figcaption>`
+			: "";
+		const labeledMediaHtml = mediaHtml.replace(
+			/(<div class="markdown-figure-row"[^>]*>)/,
+			`$1<div class="markdown-figure-label markdown-figure-shared-label">${caption}</div>`,
+		);
+		return `<figure class="markdown-figure not-prose">${labeledMediaHtml}${noteBelowHtml}</figure>\n`;
+	}
+
 	return `<figure class="markdown-figure not-prose">${mediaHtml}${captionHtml}</figure>\n`;
 }
 

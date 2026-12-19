@@ -629,6 +629,10 @@
 	align-self: end;
 }
 
+.markdown-figure-shared-label {
+	grid-column: 1 / -1;
+}
+
 .markdown-figure-item {
 	display: flex;
 	flex-direction: column;

@@ -563,6 +563,28 @@ async function renderMarkdown(markdown: string): Promise<{
 
 				return `<img src="${escapeHtml(src)}" alt="${escapeHtml(text)}" loading="lazy" decoding="async"${titleAttr}${widthAttr}${sizeAttr}>`;
 			},
+			paragraph(
+				this: { parser: { parseInline: (tokens: Token[]) => string } },
+				{ tokens },
+			) {
+				const content = tokens.filter(
+					(token) =>
+						token.type !== "space" &&
+						!(token.type === "text" && token.text.trim() === ""),
+				);
+
+				// 한장짜리 이미지
+				if (content.length === 1 && content[0]?.type === "image") {
+					const image = content[0] as Tokens.Image;
+					const caption = image.text.trim();
+					if (caption) {
+						const img = this.parser.parseInline([image]);
+						return `<figure class="markdown-figure not-prose"><div class="markdown-figure-media"><div class="markdown-figure-row" style="--figure-cols: 1" data-cols="1"><div class="markdown-figure-label">${escapeHtml(caption)}</div><div class="markdown-figure-item">${img}</div></div></div></figure>\n`;
+					}
+				}
+
+				return `<p>${this.parser.parseInline(tokens)}</p>\n`;
+			},
 			table: renderMarkdownTable,
 			blockquote(
 				this: {

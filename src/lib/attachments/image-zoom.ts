@@ -57,6 +57,26 @@ function imageText(img: HTMLImageElement) {
 		return alt;
 	}
 
+	// 한 장짜리 이미지인 경우
+	const row = img.closest(".markdown-figure-row");
+	if (row?.getAttribute("data-cols") === "1") {
+		const label = row
+			.querySelector(".markdown-figure-label")
+			?.textContent?.trim();
+		if (label) {
+			return label;
+		}
+	}
+
+	// 여러 이미지가 공통 캡션을 공유하는 경우
+	const shared = img
+		.closest(".markdown-figure-row")
+		?.querySelector(".markdown-figure-shared-label")
+		?.textContent?.trim();
+	if (shared) {
+		return shared;
+	}
+
 	return (
 		img.closest("figure")?.querySelector("figcaption")?.textContent?.trim() ??
 		""
