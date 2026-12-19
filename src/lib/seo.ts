@@ -10,6 +10,7 @@ export type SeoData = {
 	publishedTime?: string;
 	tags?: string[];
 	markdownPath?: string;
+	ogImagePath?: string;
 };
 
 const siteUrl = site.url.replace(/\/$/, "");
@@ -50,12 +51,22 @@ export function sitemapUrl() {
 	return absoluteUrl("/sitemap.xml");
 }
 
-export const ogImage = {
+/** 작성자 프로필 사진 */
+export const profileImage = {
 	url: absoluteUrl("/og.webp"),
 	width: 419,
 	height: 720,
 	type: "image/webp",
 	alt: `${site.author} 프로필`,
+} as const;
+
+/** 기본 OG 이미지 (빌드 시 생성) */
+export const ogImage = {
+	url: absoluteUrl("/og/default.png"),
+	width: 1200,
+	height: 630,
+	type: "image/png",
+	alt: site.title,
 } as const;
 
 export function escapeXml(value: string) {
@@ -80,7 +91,7 @@ function person() {
 		"@type": "Person" as const,
 		name: site.author,
 		url: site.profile,
-		image: ogImage.url,
+		image: profileImage.url,
 		sameAs: [site.github],
 	};
 }
@@ -103,6 +114,7 @@ function blogPostingJsonLd(input: {
 	canonical: string;
 	publishedTime: string;
 	tags: string[];
+	image: string;
 }) {
 	return {
 		"@context": "https://schema.org",
@@ -113,7 +125,7 @@ function blogPostingJsonLd(input: {
 		dateModified: input.publishedTime,
 		url: input.canonical,
 		mainEntityOfPage: input.canonical,
-		image: ogImage.url,
+		image: input.image,
 		inLanguage: "ko",
 		author: person(),
 		publisher: person(),
@@ -151,6 +163,7 @@ export function jsonLdForPage(seo: SeoData, pathname: string) {
 				canonical,
 				publishedTime: seo.publishedTime,
 				tags: seo.tags ?? [],
+				image: seo.ogImagePath ? absoluteUrl(seo.ogImagePath) : ogImage.url,
 			}),
 			breadcrumbJsonLd([
 				{ name: "Home", path: "/" },

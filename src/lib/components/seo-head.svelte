@@ -22,6 +22,7 @@
 			publishedTime: data?.publishedTime,
 			tags: data?.tags,
 			markdownPath: data?.markdownPath,
+			ogImagePath: data?.ogImagePath,
 		};
 	});
 
@@ -29,6 +30,17 @@
 	const ogTitle = $derived(seo.headline ?? seo.title);
 	const markdownHref = $derived(seo.markdownPath ? absoluteUrl(seo.markdownPath) : undefined);
 	const jsonLdTag = $derived(jsonLdScriptTag(jsonLdForPage(seo, page.url.pathname)));
+	const image = $derived(
+		seo.ogImagePath
+			? {
+					url: absoluteUrl(seo.ogImagePath),
+					width: 1200,
+					height: 630,
+					type: "image/png",
+					alt: ogTitle,
+				}
+			: ogImage,
+	);
 	const rssHref = rssUrl();
 </script>
 
@@ -47,11 +59,11 @@
 	<meta property="og:title" content={ogTitle} />
 	<meta property="og:description" content={seo.description} />
 	<meta property="og:url" content={canonical} />
-	<meta property="og:image" content={ogImage.url} />
-	<meta property="og:image:alt" content={ogImage.alt} />
-	<meta property="og:image:type" content={ogImage.type} />
-	<meta property="og:image:width" content={String(ogImage.width)} />
-	<meta property="og:image:height" content={String(ogImage.height)} />
+	<meta property="og:image" content={image.url} />
+	<meta property="og:image:alt" content={image.alt} />
+	<meta property="og:image:type" content={image.type} />
+	<meta property="og:image:width" content={String(image.width)} />
+	<meta property="og:image:height" content={String(image.height)} />
 
 	{#if seo.ogType === "article" && seo.publishedTime}
 		<meta property="article:published_time" content={seo.publishedTime} />
@@ -61,11 +73,11 @@
 		{/each}
 	{/if}
 
-	<meta name="twitter:card" content="summary" />
+	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content={ogTitle} />
 	<meta name="twitter:description" content={seo.description} />
-	<meta name="twitter:image" content={ogImage.url} />
-	<meta name="twitter:image:alt" content={ogImage.alt} />
+	<meta name="twitter:image" content={image.url} />
+	<meta name="twitter:image:alt" content={image.alt} />
 
 	{@html jsonLdTag}
 </svelte:head>
