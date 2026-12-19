@@ -1,4 +1,5 @@
 import { error } from "@sveltejs/kit";
+import { postOgImagePath } from "$lib/server/og/post-og-image";
 import { getAdjacentPosts, getPost, getPosts } from "$lib/server/posts";
 import { getRelatedPosts } from "$lib/server/related-posts";
 import { site } from "$lib/site";
@@ -24,6 +25,7 @@ export const load: PageServerLoad = async ({ params }) => {
 			publishedTime: post.date,
 			tags: post.tags,
 			markdownPath: `/posts/${post.slug}.md`,
+			ogImagePath: postOgImagePath(post.slug),
 		},
 		post,
 		relatedPosts: getRelatedPosts(params.slug),
