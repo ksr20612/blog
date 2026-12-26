@@ -4,7 +4,7 @@ import { site } from "$lib/site";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = () => {
-	const posts = getPosts().slice(0, 4);
+	const posts = getPosts().slice(0, 5);
 	const recentSlugs = posts.map((post) => post.slug);
 
 	return {

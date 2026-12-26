@@ -2,8 +2,8 @@
 	import { resolve } from "$app/paths";
 	import { Button } from "$lib/components/ui/button/index.js";
 	import { Separator } from "$lib/components/ui/separator/index.js";
-	import PostList from "$lib/components/post-list.svelte";
 	import PostSectionList from "$lib/components/post-section-list.svelte";
+	import RecentPostList from "$lib/components/recent-post-list.svelte";
 	import { site } from "$lib/site";
 
 	let { data } = $props();
@@ -35,7 +35,7 @@
 				<h2 id="recent-posts-heading" class="font-serif text-xl font-medium tracking-tight">최근 글<span class="text-primary">.</span></h2>
 				<Button variant='ghost' color='secondary' href={resolve("/posts")}>전체 보기</Button>
 			</div>
-			<PostList posts={data.posts} />
+			<RecentPostList posts={data.posts} />
 		</section>
 
 		{#each data.sections as section (section.id)}
