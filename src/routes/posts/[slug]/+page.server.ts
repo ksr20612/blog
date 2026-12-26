@@ -1,5 +1,5 @@
 import { error } from "@sveltejs/kit";
-import { postOgImagePath } from "$lib/server/og/post-og-image";
+import { postOgImagePath } from "$lib/og";
 import { getAdjacentPosts, getPost, getPosts } from "$lib/server/posts";
 import { getRelatedPosts } from "$lib/server/related-posts";
 import { site } from "$lib/site";

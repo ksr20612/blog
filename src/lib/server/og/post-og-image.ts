@@ -3,16 +3,12 @@ import pretendardBold from "pretendard/dist/web/static/woff/Pretendard-Bold.woff
 import pretendardMedium from "pretendard/dist/web/static/woff/Pretendard-Medium.woff?inline";
 import pretendardRegular from "pretendard/dist/web/static/woff/Pretendard-Regular.woff?inline";
 import satori from "satori";
+import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from "$lib/og";
 import { site } from "$lib/site";
 import type { PostMeta } from "$lib/types";
 import logoPng from "./logo.png?inline";
 
-export const OG_IMAGE_WIDTH = 1200;
-export const OG_IMAGE_HEIGHT = 630;
-
-export function postOgImagePath(slug: string) {
-	return `/og/posts/${slug}.png`;
-}
+export { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, postOgImagePath } from "$lib/og";
 
 // 블로그 다크 테마 토큰 (layout.css .dark)
 const C = {
