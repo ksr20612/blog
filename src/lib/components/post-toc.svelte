@@ -1,7 +1,11 @@
 <script lang="ts">
 	import type { Attachment } from "svelte/attachments";
-	import { prefersReducedMotion } from "svelte/motion";
 	import type { TocItem } from "$lib/types";
+	import {
+		isModifiedClick,
+		scrollToTocHeading,
+		stopTocHeadingScroll,
+	} from "$lib/toc-heading-scroll";
 	import { cn } from "$lib/utils";
 
 	let {
@@ -18,75 +22,13 @@
 	const READING_SLOP_PX = 2;
 	/** 하단 이 거리 안이면 마지막 섹션을 active로 본다 */
 	const BOTTOM_THRESHOLD_PX = 96;
-	const MIN_SCROLL_MS = 400;
-	const MAX_SCROLL_MS = 700;
-	const MS_PER_PX = 0.45;
 
 	let activeId = $state<string | null>(null);
 	let markerTop = $state(0);
 	let markerHeight = $state(0);
 	let markerReady = $state(false);
-	let headingScrollFrame = 0;
-	let headingScrollGeneration = 0;
 	let pinnedId: string | null = null;
 	let syncActive: (() => void) | null = null;
-
-	function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
-		const sample = (t: number, a1: number, a2: number) => {
-			const a = 1 - 3 * a2 + 3 * a1;
-			const b = 3 * a2 - 6 * a1;
-			return ((a * t + b) * t + 3 * a1) * t;
-		};
-		const slope = (t: number) => {
-			const a = 3 * (1 - 3 * x2 + 3 * x1);
-			const b = 2 * (3 * x2 - 6 * x1);
-			return (a * t + b) * t + 3 * x1;
-		};
-		const solve = (x: number) => {
-			let t = x;
-			for (let i = 0; i < 8; i += 1) {
-				const currentSlope = slope(t);
-				if (Math.abs(currentSlope) < 1e-6) {
-					break;
-				}
-				const error = sample(t, x1, x2) - x;
-				if (Math.abs(error) < 1e-6) {
-					return t;
-				}
-				t -= error / currentSlope;
-			}
-			return t;
-		};
-
-		return (x: number) => sample(solve(x), y1, y2);
-	}
-
-	const headingScrollEase = cubicBezier(0.22, 1, 0.36, 1);
-
-	function stopHeadingScroll(resumeTracking = false) {
-		headingScrollGeneration += 1;
-		if (headingScrollFrame) {
-			cancelAnimationFrame(headingScrollFrame);
-			headingScrollFrame = 0;
-		}
-		window.removeEventListener("wheel", interruptHeadingScroll);
-		window.removeEventListener("touchmove", interruptHeadingScroll);
-		window.removeEventListener("keydown", stopHeadingScrollOnKey);
-		if (resumeTracking) {
-			pinnedId = null;
-			syncActive?.();
-		}
-	}
-
-	function interruptHeadingScroll() {
-		stopHeadingScroll(true);
-	}
-
-	function stopHeadingScrollOnKey(event: KeyboardEvent) {
-		if (event.key === "ArrowUp" || event.key === "ArrowDown" || event.key === "PageUp" || event.key === "PageDown" || event.key === "Home" || event.key === "End" || event.key === " ") {
-			interruptHeadingScroll();
-		}
-	}
 
 	const trackActive: Attachment = (nav) => {
 		let frame = 0;
@@ -175,7 +117,7 @@
 			if (syncActive === updateActive) {
 				syncActive = null;
 			}
-			stopHeadingScroll();
+			stopTocHeadingScroll();
 			if (frame) {
 				cancelAnimationFrame(frame);
 			}
@@ -183,77 +125,20 @@
 	};
 
 	function scrollToHeading(event: MouseEvent, id: string) {
-		if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
-			return;
-		}
-
-		const heading = document.getElementById(id);
-		if (!heading) {
-			return;
-		}
-
-		event.preventDefault();
-		stopHeadingScroll();
-		pinnedId = id;
-		syncActive?.();
-
-		const margin = Number.parseFloat(getComputedStyle(heading).scrollMarginTop) || 0;
-		const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-		const top = Math.min(
-			Math.max(0, heading.getBoundingClientRect().top + window.scrollY - margin),
-			maxScroll,
-		);
-		const start = window.scrollY;
-		const distance = top - start;
-		history.pushState(history.state, "", `#${id}`);
-
-		function releasePin() {
-			headingScrollFrame = 0;
-			window.removeEventListener("wheel", interruptHeadingScroll);
-			window.removeEventListener("touchmove", interruptHeadingScroll);
-			window.removeEventListener("keydown", stopHeadingScrollOnKey);
-			pinnedId = null;
-			syncActive?.();
-		}
-
-		if (prefersReducedMotion.current || Math.abs(distance) < 1) {
-			window.scrollTo({ top, behavior: "auto" });
-			releasePin();
-			return;
-		}
-
-		const duration = Math.min(MAX_SCROLL_MS, Math.max(MIN_SCROLL_MS, Math.abs(distance) * MS_PER_PX));
-		const started = performance.now();
-		const generation = headingScrollGeneration;
-
-		window.addEventListener("wheel", interruptHeadingScroll, { passive: true });
-		window.addEventListener("touchmove", interruptHeadingScroll, { passive: true });
-		window.addEventListener("keydown", stopHeadingScrollOnKey);
-
-		const step = (now: number) => {
-			if (generation !== headingScrollGeneration) {
-				return;
-			}
-
-			const progress = Math.min(1, (now - started) / duration);
-			window.scrollTo({
-				top: start + distance * headingScrollEase(progress),
-				behavior: "auto",
-			});
-
-			if (progress < 1) {
-				headingScrollFrame = requestAnimationFrame(step);
-				return;
-			}
-
-			releasePin();
-		};
-
-		headingScrollFrame = requestAnimationFrame(step);
+		scrollToTocHeading(event, id, {
+			onStart: () => {
+				pinnedId = id;
+				syncActive?.();
+			},
+			onSettled: () => {
+				pinnedId = null;
+				syncActive?.();
+			},
+		});
 	}
 
 	function onDisclosureClick(event: MouseEvent, id: string) {
-		if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+		if (isModifiedClick(event)) {
 			return;
 		}
 

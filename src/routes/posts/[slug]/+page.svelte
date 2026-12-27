@@ -2,6 +2,7 @@
 	import { resolve } from "$app/paths";
 	import BackToTop from "$lib/components/back-to-top.svelte";
 	import CopyPageUrl from "$lib/components/copy-page-url.svelte";
+	import TocMenu from "$lib/components/toc-menu.svelte";
 	import { Badge } from "$lib/components/ui/badge/index.js";
 	import MarkdownBody from "$lib/components/markdown-body.svelte";
 	import PostPager from "$lib/components/post-pager.svelte";
@@ -89,5 +90,6 @@
 </div>
 
 <BackToTop targetId="post-heading">
+	<TocMenu items={post.toc} />
 	<CopyPageUrl />
 </BackToTop>

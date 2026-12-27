@@ -103,7 +103,7 @@
 		</div>
 	{/if}
 	{#if children}
-		<div class="pointer-events-auto">
+		<div class="pointer-events-auto flex flex-col items-end gap-2">
 			{@render children()}
 		</div>
 	{/if}
