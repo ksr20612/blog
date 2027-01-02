@@ -3,7 +3,11 @@
 	import { buttonVariants } from "$lib/components/ui/button/index.js";
 	import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
 	import type { TocItem } from "$lib/types";
-	import { isModifiedClick, scrollToTocHeading } from "$lib/toc-heading-scroll";
+	import {
+		focusTocHeading,
+		isModifiedClick,
+		scrollToTocHeading,
+	} from "$lib/toc-heading-scroll";
 	import { cn } from "$lib/utils.js";
 	import { floatingActionButtonClass } from "./back-to-top.svelte";
 
@@ -20,6 +24,10 @@
 		open = false;
 		requestAnimationFrame(() => {
 			scrollToTocHeading(event, id);
+			// 메뉴가 닫히며 트리거로 포커스를 되돌리므로, 그 다음에 헤딩으로 옮긴다
+			requestAnimationFrame(() => {
+				focusTocHeading(id);
+			});
 		});
 	}
 </script>

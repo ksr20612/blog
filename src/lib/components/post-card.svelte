@@ -61,7 +61,7 @@
 
 <Card.Root
 	class={cn(
-		"relative h-full text-base ring-[#efeeeb] transition-all hover:ring-foreground/20 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+		"relative h-full text-base ring-[#efeeeb] transition-all hover:ring-foreground/20",
 		featured && "group py-0",
 	)}
 >

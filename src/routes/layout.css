@@ -143,7 +143,7 @@
 
 @layer base {
 	* {
-		@apply border-border outline-ring/50;
+		@apply border-border outline-ring;
 	}
 	body {
 		@apply bg-background text-foreground;
@@ -181,11 +181,45 @@
 
 .skip-link:focus {
 	transform: none;
-	outline: none;
-	box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+	outline: 2px solid var(--ring);
+	outline-offset: 3px;
 }
 
 #main-content:focus {
+	outline: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible,
+h1[tabindex="-1"]:focus-visible,
+h2[tabindex="-1"]:focus-visible,
+h3[tabindex="-1"]:focus-visible {
+	outline: 2px solid var(--ring);
+	outline-offset: 3px;
+}
+
+[data-slot="card"] a:focus-visible {
+	outline: none;
+}
+
+[data-slot="card"]:has(:focus-visible),
+[data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible),
+.search-focus-wrap:has(:focus-visible) {
+	outline: 2px solid var(--ring);
+	outline-offset: 3px;
+}
+
+[data-slot="input-group"] :is(input, textarea, button):focus-visible,
+.search-focus-wrap
+	[data-slot="input-group"]:has(
+		[data-slot="input-group-control"]:focus-visible
+	),
+[data-slot="dropdown-menu-content"] :focus-visible {
 	outline: none;
 }
 
@@ -444,9 +478,7 @@
 }
 
 .heading-link:focus-visible {
-	outline: none;
 	border-color: var(--ring);
-	box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
 }
 
 .heading-link[data-copied="true"] {
@@ -980,6 +1012,21 @@ html[data-image-zoom] body {
 }
 
 @media (forced-colors: active) {
+	a:focus-visible,
+	button:focus-visible,
+	summary:focus-visible,
+	input:focus-visible,
+	textarea:focus-visible,
+	select:focus-visible,
+	[tabindex]:not([tabindex="-1"]):focus-visible,
+	h1[tabindex="-1"]:focus-visible,
+	h2[tabindex="-1"]:focus-visible,
+	h3[tabindex="-1"]:focus-visible,
+	[data-slot="card"]:has(:focus-visible),
+	[data-slot="input-group"]:has(
+		[data-slot="input-group-control"]:focus-visible
+	),
+	.search-focus-wrap:has(:focus-visible),
 	.image-zoom-trigger:focus-visible,
 	.image-zoom-close:focus-visible,
 	.image-zoom-control:focus-visible,

@@ -58,6 +58,10 @@ export const enhanceHeadingLinks: Attachment = (element) => {
 			continue;
 		}
 
+		if (!heading.hasAttribute("tabindex")) {
+			heading.tabIndex = -1;
+		}
+
 		const title = headingTitle(heading);
 		const button = document.createElement("button");
 		button.type = "button";

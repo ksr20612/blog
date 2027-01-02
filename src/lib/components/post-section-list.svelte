@@ -11,7 +11,7 @@
 		<li>
 			<a
 				href={resolve("/posts/[slug]", { slug: post.slug })}
-				class="group flex items-center gap-4 rounded-sm py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+				class="group flex items-center gap-4 rounded-sm py-3"
 			>
 				<time
 					datetime={post.date}

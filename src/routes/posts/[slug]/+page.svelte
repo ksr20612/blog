@@ -20,7 +20,7 @@
 	<div class="flex justify-center">
 		<a
 			href={resolve("/posts")}
-			class="bg-background text-muted-foreground hover:text-foreground inline-flex w-fit items-center gap-1 rounded-[calc(var(--radius)*0.8)] border border-border px-2.5 py-1.5 text-xs leading-none transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+			class="bg-background text-muted-foreground hover:text-foreground inline-flex w-fit items-center gap-1 rounded-[calc(var(--radius)*0.8)] border border-border px-2.5 py-1.5 text-xs leading-none transition-colors"
 		>
 			<RiListUnordered class="size-3.5 shrink-0" aria-hidden="true" />
 			글 목록

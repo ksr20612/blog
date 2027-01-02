@@ -559,15 +559,12 @@
 					>
 						<div
 							class={cn(
-								"w-8 min-w-0 shrink-0 overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-full",
+								"search-focus-wrap w-8 min-w-0 shrink-0 overflow-hidden rounded-lg transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-full",
 								searchOpen && "w-full",
 							)}
 						>
 							<label for={searchId} class="sr-only">글 검색</label>
-							<InputGroup.Root
-								class="has-[[data-slot=input-group-control]:focus-visible]:border-primary! has-[[data-slot=input-group-control]:focus-visible]:ring-0!"
-								onpointerdown={openSearch}
-							>
+							<InputGroup.Root onpointerdown={openSearch}>
 								<InputGroup.Addon
 									class="max-sm:pointer-events-none max-sm:absolute max-sm:top-1/2 max-sm:left-2 max-sm:z-10 max-sm:-translate-y-1/2 max-sm:p-0!"
 								>
@@ -618,7 +615,7 @@
 				aria-label="태그 필터"
 				aria-orientation="horizontal"
 				aria-describedby={hintId}
-				class="rounded-lg has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+				class="rounded-lg"
 				onkeydown={onTagToolbarKeydown}
 			>
 				<p id={hintId} class="sr-only">
@@ -626,7 +623,7 @@
 				</p>
 				<div
 					class={cn(
-						"cursor-grab touch-pan-x overflow-x-auto p-1 select-none overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-dragging:cursor-grabbing data-dragging:[&_button]:cursor-grabbing",
+						"cursor-grab touch-pan-x overflow-x-auto p-2 select-none overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-dragging:cursor-grabbing data-dragging:[&_button]:cursor-grabbing",
 						canScrollLeft &&
 							canScrollRight &&
 							"[mask-image:linear-gradient(to_right,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)]",
@@ -651,7 +648,7 @@
 								aria-controls={resultsId}
 								class={cn(
 									badgeVariants({ variant: selected ? "default" : "secondary" }),
-									"cursor-pointer outline-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring",
+									"cursor-pointer",
 									selected
 										? "hover:bg-primary/80 active:bg-primary/80"
 										: "hover:bg-selection active:bg-selection",

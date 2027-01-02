@@ -22,7 +22,7 @@
 				<li>
 					<a
 						href={resolve("/posts/[slug]", { slug: post.slug })}
-						class="bg-muted hover:border-foreground/20 flex h-full min-w-0 flex-col gap-2 rounded-lg border border-border px-4 py-4 transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+						class="bg-muted hover:border-foreground/20 flex h-full min-w-0 flex-col gap-2 rounded-lg border border-border px-4 py-4 transition-colors"
 					>
 						<time
 							datetime={post.date}

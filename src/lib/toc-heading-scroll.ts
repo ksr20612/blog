@@ -85,6 +85,19 @@ function interruptHeadingScroll() {
 	stopTocHeadingScroll();
 }
 
+export function focusTocHeading(id: string) {
+	const heading = document.getElementById(id);
+	if (!(heading instanceof HTMLElement)) {
+		return;
+	}
+
+	if (!heading.hasAttribute("tabindex")) {
+		heading.tabIndex = -1;
+	}
+
+	heading.focus({ preventScroll: true });
+}
+
 function stopHeadingScrollOnKey(event: KeyboardEvent) {
 	if (
 		event.key === "ArrowUp" ||
@@ -118,6 +131,7 @@ export function scrollToTocHeading(
 	stopTocHeadingScroll();
 	activeHooks = hooks ?? null;
 	hooks?.onStart?.();
+	focusTocHeading(id);
 
 	const margin =
 		Number.parseFloat(getComputedStyle(heading).scrollMarginTop) || 0;

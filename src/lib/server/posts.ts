@@ -515,7 +515,8 @@ async function renderMarkdown(markdown: string): Promise<{
 					toc.push({ id, text, depth: level });
 				}
 
-				return `<h${level} id="${escapeHtml(id)}">${escapeHtml(text)}</h${level}>\n`;
+				const tabindex = level === 2 || level === 3 ? ' tabindex="-1"' : "";
+				return `<h${level} id="${escapeHtml(id)}"${tabindex}>${escapeHtml(text)}</h${level}>\n`;
 			},
 			link(
 				this: { parser: { parseInline: (tokens: Token[]) => string } },
